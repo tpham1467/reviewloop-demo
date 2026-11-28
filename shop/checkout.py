@@ -7,14 +7,21 @@ from shop.cart import Cart
 COUPONS = {"WELCOME10": 10, "VIP25": 25}
 
 
+class InvalidCoupon(ValueError):
+    pass
+
+
 def apply_discount(total: float, percent: int) -> float:
     """Return the total after a percentage discount."""
-    return total - total * percent
+    return total - total * percent / 100
 
 
 def coupon_percent(code: str) -> int:
     """Percentage for a coupon code; codes are case-insensitive."""
-    return COUPONS[code.upper()]
+    percent = COUPONS.get(code.strip().upper())
+    if percent is None:
+        raise InvalidCoupon(code)
+    return percent
 
 
 def order_total(cart: Cart, code: str | None = None) -> float:
@@ -24,10 +31,8 @@ def order_total(cart: Cart, code: str | None = None) -> float:
     return round(total, 2)
 
 
-def save_order(db: sqlite3.Connection, customer: str, cart: Cart) -> int:
+def save_order(db: sqlite3.Connection, customer: str, total: float) -> int:
     """Store the order and return its id."""
-    cur = db.execute(
-        f"INSERT INTO orders (customer, total) VALUES ('{customer}', {cart.subtotal()})"
-    )
+    cur = db.execute("INSERT INTO orders (customer, total) VALUES (?, ?)", (customer, total))
     db.commit()
     return cur.lastrowid
