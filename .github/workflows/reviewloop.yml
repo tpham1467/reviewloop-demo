@@ -6,8 +6,9 @@ on:
   issue_comment:
     types: [created]
 
+# contents: write is only for resolving fixed review threads. reviewloop never pushes.
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 
 jobs:
@@ -24,7 +25,7 @@ jobs:
     env:
       # No release is published yet: install reviewloop from source at this commit. After the first release, replace
       # the three install steps and the run step with `uses: tpham1467/reviewloop@v0`.
-      REVIEWLOOP_REF: a1bf60298182bffdc3d506758744e37f53c566ee
+      REVIEWLOOP_REF: f7f12b5a4766e8e6c3897bf84d2c72686aaba12e
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
